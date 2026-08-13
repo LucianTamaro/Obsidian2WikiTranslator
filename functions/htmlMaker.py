@@ -35,17 +35,16 @@ class FileMaker:
                 #'html_class': 'a-custom-class',
                 #read more at https://pypi.org/project/mdx-wikilink-plus/#:~:text=An%20example%20with%20configuration
             },
-
         }
 
         fileName = file.replace(".md", ".html")
         with open(self.outputPath + os.sep + fileName, mode="w+") as targetFile:
-            #self.outputPath + os.sep + root + os.sep + fileName
-            targetFile.write(file)
+            #TODO : add filename as header : targetFile.write(file), check beatifulsoup https://pypi.org/project/beautifulsoup4/
             with open(root + os.sep + file, mode="r") as sourceFile:
                 htmlTranslation = markdown.markdown(sourceFile.read(), extensions=["mdx_wikilink_plus", "tables", "nl2br"], extension_configs=md_configs)
                 htmlTranslation = self.deWikifier.removeChevron(htmlTranslation)
             targetFile.write(htmlTranslation)
+
     def makeImg(self, root, file):
         '''
         :param root: directory of the file
