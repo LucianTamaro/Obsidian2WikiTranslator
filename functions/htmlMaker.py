@@ -1,37 +1,59 @@
 import os
-import markdown
+import re
 
+from PIL import Image
+
+import markdown
 from functions import deWikifier
 
 class FileMaker:
     def __init__(self, outputPath):
-        '''
+        """
         :param outputPath: the Path in which this object will create files and directories
-        '''
+        """
         self.outputPath = outputPath
         self.deWikifier = deWikifier.DeWikifier()
 
     def makeDir(self, root):
-        '''
+        """
         :param root: directory in which to create the new directory
         :return: nothing, creates a new directory
-        '''
+        """
         os.mkdir(self.outputPath+os.sep+root)
 
     def makeFile(self,root,file):
-        '''
-        :param root: directory of file
-        :param file: file name
-        :return: nothing, writes files in the selected output Path
-        '''
-        fileName = file.replace(".md", ".html")
-        '''currentFile = open(self.outputPath + os.sep + root + os.sep + fileName, mode="w")'''
-        currentFile = open(self.outputPath + os.sep + fileName, mode="w")
-        currentFile.write(file)
-        baseFile = open(root + os.sep + file, mode="r")
-        htmlTranslation = markdown.markdown(baseFile.read())
-        htmlTranslation = self.deWikifier.removeWL(htmlTranslation)
+        """
+        :param root: directory of the file
+        :param file: name of the file
+        writes files in the selected output path
+        """
 
-        currentFile.write(htmlTranslation)
-        currentFile.close()
-        baseFile.close()
+        md_configs = {
+            'mdx_wikilink_plus': {
+                'end_url': '.html',
+                'url_case': 'lowercase',
+                #'html_class': 'a-custom-class',
+                #read more at https://pypi.org/project/mdx-wikilink-plus/#:~:text=An%20example%20with%20configuration
+            },
+
+        }
+
+        fileName = file.replace(".md", ".html")
+        with open(self.outputPath + os.sep + fileName, mode="w+") as targetFile:
+            #self.outputPath + os.sep + root + os.sep + fileName
+            targetFile.write(file)
+            with open(root + os.sep + file, mode="r") as sourceFile:
+                htmlTranslation = markdown.markdown(sourceFile.read(), extensions=["mdx_wikilink_plus", "tables", "nl2br"], extension_configs=md_configs)
+                htmlTranslation = self.deWikifier.removeChevron(htmlTranslation)
+            targetFile.write(htmlTranslation)
+    def makeImg(self, root, file):
+        '''
+        :param root: directory of the file
+        :param file: name of the file
+        formats image names and copies them into the output folder
+        '''
+        with Image.open(root + os.sep + file) as sourceFile:
+            file = re.sub(r"\s", r"-", file)
+            file = file.casefold()
+
+            sourceFile.save(self.outputPath + os.sep + file, sourceFile.format)
