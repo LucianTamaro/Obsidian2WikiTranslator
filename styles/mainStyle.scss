@@ -3,6 +3,10 @@
   src: url("../styles/BagnardSans.otf"); /* url of the font */
 }
 
+object {
+  border:solid #080808;
+}
+
 body {
   background-color: #111111;
   font-family: BagnardSans, sans-serif;

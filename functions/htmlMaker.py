@@ -1,9 +1,13 @@
+import io
 import os
 import re
-
+from bs4 import BeautifulSoup, Tag
 from PIL import Image
+from typing import TextIO
 
 import markdown
+from markdown import postprocessors
+
 from functions import deWikifier
 
 class FileMaker:
@@ -41,7 +45,8 @@ class FileMaker:
         with open(self.outputPath + os.sep + fileName, mode="w+") as targetFile:
             #TODO : add filename as header : targetFile.write(file), check beatifulsoup https://pypi.org/project/beautifulsoup4/
             with open(root + os.sep + file, mode="r") as sourceFile:
-                htmlTranslation = markdown.markdown(sourceFile.read(), extensions=["mdx_wikilink_plus", "tables", "nl2br"], extension_configs=md_configs)
+                sourceFile = self.embedMDtoIframe(sourceFile)
+                htmlTranslation = markdown.markdown(sourceFile, extensions=["mdx_wikilink_plus", "tables", "nl2br"], extension_configs=md_configs)
                 htmlTranslation = self.deWikifier.removeChevron(htmlTranslation)
             targetFile.write(htmlTranslation)
 
@@ -56,3 +61,14 @@ class FileMaker:
             file = file.casefold()
 
             sourceFile.save(self.outputPath + os.sep + file, sourceFile.format)
+
+    def embedMDtoIframe(self, sourceFile : TextIO)->str:
+        '''
+        removes md Embeds and subsitutes them with iframes
+        :param sourceFile: file that will be read and processed
+        :return: the processed string with pre-made iframe tags
+        '''
+        pattern=re.compile(r"!\[{2}([\w\s]+)\]{2}")
+        inputFile = sourceFile.read()
+
+        return re.sub(pattern, r'<iframe id="\1" src="\1.html"></iframe>', inputFile)
